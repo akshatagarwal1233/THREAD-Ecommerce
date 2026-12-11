@@ -6,21 +6,13 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCart } from "../../context/CartContext";
 
-interface Product {
-  _id: string;
-  name: string;
-  price: number;
-  image: string;
-  description?: string;
-}
-
 export default function ProductDetails() {
   const params = useParams();
-  const id = params.id as string;
+  const id = params.id;
 
   const { addToCart, cart } = useCart();
 
-  const [product, setProduct] = useState<Product | null>(null);
+  const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 

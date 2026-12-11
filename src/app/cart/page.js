@@ -12,6 +12,11 @@ export default function CartPage() {
     0
   );
 
+  const cartCount = cart.reduce(
+    (sum, item) => sum + item.quantity,
+    0
+  );
+
   return (
     <main>
       {/* NAVBAR */}
@@ -23,10 +28,7 @@ export default function CartPage() {
         <div className="nav-links">
           <Link href="/">Home</Link>
           <Link href="/shop">Shop</Link>
-          <Link href="/cart">Cart ({cart.reduce(
-            (sum, item) => sum + item.quantity,
-            0
-          )})</Link>
+          <Link href="/cart">Cart ({cartCount})</Link>
         </div>
       </nav>
 

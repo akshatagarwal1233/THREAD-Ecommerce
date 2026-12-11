@@ -6,30 +6,12 @@ import {
   useContext,
   useEffect,
   useState,
-  ReactNode,
 } from "react";
 
-export interface Product {
-  id: string;
-  name: string;
-  price: number;
-  image: string;
-  quantity: number;
-}
+const CartContext = createContext(undefined);
 
-interface CartContextType {
-  cart: Product[];
-  addToCart: (product: Product) => void;
-  removeFromCart: (id: string) => void;
-  updateQuantity: (id: string, quantity: number) => void;
-}
-
-const CartContext = createContext<CartContextType | undefined>(
-  undefined
-);
-
-export function CartProvider({ children }: { children: ReactNode }) {
-  const [cart, setCart] = useState<Product[]>([]);
+export function CartProvider({ children }) {
+  const [cart, setCart] = useState([]);
   const [isLoaded, setIsLoaded] = useState(false);
 
   // Load cart from local storage when website opens
@@ -58,7 +40,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, [cart, isLoaded]);
 
-  const addToCart = (product: Product) => {
+  const addToCart = (product) => {
     setCart((prev) => {
       const existing = prev.find(
         (item) => item.id === product.id
@@ -76,13 +58,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  const removeFromCart = (id: string) => {
+  const removeFromCart = (id) => {
     setCart((prev) =>
       prev.filter((item) => item.id !== id)
     );
   };
 
-  const updateQuantity = (id: string, quantity: number) => {
+  const updateQuantity = (id, quantity) => {
     if (quantity < 1) return;
 
     setCart((prev) =>

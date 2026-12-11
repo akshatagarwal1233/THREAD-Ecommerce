@@ -4,19 +4,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-interface Product {
-  _id: string;
-  name: string;
-  price: number;
-  image: string;
-}
-
 export default function AdminPage() {
-  const [products, setProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState([]);
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [image, setImage] = useState("");
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -44,7 +37,7 @@ export default function AdminPage() {
     setEditingId(null);
   }
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e) {
     e.preventDefault();
     setLoading(true);
     setMessage("");
@@ -84,7 +77,7 @@ export default function AdminPage() {
     }
   }
 
-  function handleEdit(product: Product) {
+  function handleEdit(product) {
     setName(product.name);
     setPrice(String(product.price));
     setImage(product.image);
@@ -93,7 +86,7 @@ export default function AdminPage() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  async function handleDelete(id: string) {
+  async function handleDelete(id) {
     const confirmed = window.confirm(
       "Are you sure you want to delete this product?"
     );

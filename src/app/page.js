@@ -3,20 +3,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useCart, Product } from "../context/CartContext";
+import { useCart } from "./context/CartContext";
 
-interface MongoProduct {
-  _id: string;
-  id?: string;
-  name: string;
-  price: number;
-  image: string;
-}
-
-export default function Shop() {
+export default function Home() {
   const { addToCart, cart } = useCart();
 
-  const [products, setProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -36,7 +28,7 @@ export default function Shop() {
         }
 
         const formattedProducts = data.products.map(
-          (product: MongoProduct) => ({
+          (product) => ({
             id: String(product._id || product.id),
             name: product.name,
             price: product.price,
@@ -59,11 +51,8 @@ export default function Shop() {
 
   return (
     <main>
-      {/* NAVBAR */}
       <nav className="navbar">
-        <Link href="/" className="logo">
-          THREAD.
-        </Link>
+        <Link href="/" className="logo">THREAD.</Link>
 
         <div className="nav-links">
           <Link href="/">Home</Link>
@@ -72,12 +61,22 @@ export default function Shop() {
         </div>
       </nav>
 
-      {/* SHOP SECTION */}
+      <section className="hero">
+        <div className="hero-content">
+          <p>NEW COLLECTION 2026</p>
+          <h1>STYLE THAT<br />SPEAKS.</h1>
+          <p>Discover clothing that fits your everyday style.</p>
+          <Link href="/shop" className="shop-btn">
+            SHOP NOW
+          </Link>
+        </div>
+      </section>
+
       <section className="products-section">
-        <h1>OUR COLLECTION</h1>
+        <h2>FEATURED COLLECTION</h2>
 
         <p className="section-description">
-          Find your style. Discover your everyday essentials.
+          Explore our latest everyday essentials.
         </p>
 
         {loading && <p>Loading products...</p>}
@@ -92,10 +91,7 @@ export default function Shop() {
           <div className="products-grid">
             {products.map((product) => (
               <div className="product-card" key={product.id}>
-                <img
-                  src={product.image}
-                  alt={product.name}
-                />
+                <img src={product.image} alt={product.name} />
 
                 <h3>{product.name}</h3>
 
@@ -103,30 +99,31 @@ export default function Shop() {
 
                 <button
                   onClick={() =>
-                    addToCart({
-                      ...product,
-                      quantity: 1,
-                    })
+                    addToCart({ ...product, quantity: 1 })
                   }
                 >
                   ADD TO CART
                 </button>
-                <Link
-  href={`/product/${product.id}`}
-  className="shop-btn"
->
-  VIEW DETAILS
-</Link>
               </div>
             ))}
           </div>
         )}
+
+        <Link href="/shop" className="shop-btn">
+          VIEW ALL PRODUCTS
+        </Link>
       </section>
 
-      {/* FOOTER */}
       <footer className="footer">
         <h2>THREAD.</h2>
         <p>Wear your style. Make your statement.</p>
+
+        <div className="footer-links">
+          <Link href="/">Home</Link>
+          <Link href="/shop">Shop</Link>
+          <Link href="/cart">Cart</Link>
+        </div>
+
         <p>© 2026 THREAD. All rights reserved.</p>
       </footer>
     </main>
