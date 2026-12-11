@@ -1,69 +1,139 @@
-import Image from "next/image";
+
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useCart, Product } from "./context/CartContext";
+
+interface MongoProduct {
+  _id: string;
+  id?: string;
+  name: string;
+  price: number;
+  image: string;
+}
 
 export default function Home() {
+  const { addToCart, cart } = useCart();
+
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const cartCount = cart.reduce(
+    (total, item) => total + item.quantity,
+    0
+  );
+
+  useEffect(() => {
+    async function fetchProducts() {
+      try {
+        const response = await fetch("/api/products");
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+          throw new Error("Could not load products");
+        }
+
+        const formattedProducts: Product[] = data.products.map(
+          (product: MongoProduct) => ({
+            id: String(product._id || product.id),
+            name: product.name,
+            price: product.price,
+            image: product.image,
+            quantity: 1,
+          })
+        );
+
+        setProducts(formattedProducts);
+      } catch (err) {
+        console.error(err);
+        setError("Unable to load products. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchProducts();
+  }, []);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main>
+      <nav className="navbar">
+        <Link href="/" className="logo">THREAD.</Link>
+
+        <div className="nav-links">
+          <Link href="/">Home</Link>
+          <Link href="/shop">Shop</Link>
+          <Link href="/cart">Cart ({cartCount})</Link>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </nav>
+
+      <section className="hero">
+        <div className="hero-content">
+          <p>NEW COLLECTION 2026</p>
+          <h1>STYLE THAT<br />SPEAKS.</h1>
+          <p>Discover clothing that fits your everyday style.</p>
+          <Link href="/shop" className="shop-btn">
+            SHOP NOW
+          </Link>
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section className="products-section">
+        <h2>FEATURED COLLECTION</h2>
+
+        <p className="section-description">
+          Explore our latest everyday essentials.
+        </p>
+
+        {loading && <p>Loading products...</p>}
+
+        {error && <p>{error}</p>}
+
+        {!loading && !error && products.length === 0 && (
+          <p>No products available right now.</p>
+        )}
+
+        {!loading && !error && products.length > 0 && (
+          <div className="products-grid">
+            {products.map((product) => (
+              <div className="product-card" key={product.id}>
+                <img src={product.image} alt={product.name} />
+
+                <h3>{product.name}</h3>
+
+                <p>₹{product.price}</p>
+
+                <button
+                  onClick={() =>
+                    addToCart({ ...product, quantity: 1 })
+                  }
+                >
+                  ADD TO CART
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <Link href="/shop" className="shop-btn">
+          VIEW ALL PRODUCTS
+        </Link>
+      </section>
+
+      <footer className="footer">
+        <h2>THREAD.</h2>
+        <p>Wear your style. Make your statement.</p>
+
+        <div className="footer-links">
+          <Link href="/">Home</Link>
+          <Link href="/shop">Shop</Link>
+          <Link href="/cart">Cart</Link>
+        </div>
+
+        <p>© 2026 THREAD. All rights reserved.</p>
+      </footer>
+    </main>
   );
 }
